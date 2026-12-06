@@ -17,7 +17,143 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Folio">
+  <meta name="theme-color" content="#000000">
+  <title>Folio</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       height: 100dvh;
+      background: #000;
+      overflow: hidden;
+      color: #f5f5f7;
+      font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    }
+    iframe#folio {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      background: #000;
+      z-index: 1;
+    }
+    #fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      background: #000;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #fallback.show { display: flex; }
+    #fallback a {
+      color: #0a84ff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 17px;
+    }
+    #fallback p { margin: 0 0 16px; color: #a1a1a6; }
+    #signin {
+      display: none;
+      position: fixed;
+      z-index: 3;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(env(safe-area-inset-top) + 6px);
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 6px 14px;
+      border-radius: 18px;
+      background: #1c2a40;
+      color: #e8ecf2;
+      font-size: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    #signin.show { display: flex; }
+    #signin a { color: #fff; background: #0a84ff; border-radius: 14px; padding: 6px 12px; text-decoration: none; font-weight: 600; }
+    #signin button { background: none; border: 0; color: #9aa6b8; font-size: 18px; padding: 4px 8px; }
+  </style>
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <iframe
+    id="folio"
+    title="Folio"
+    src="https://script.google.com/macros/s/AKfycbyEutwBZgSirRMmmoiwhX_uioFCWqm1crD9QMaGaI0dP1UuXLVr17grXzCo7DS58USIZA/exec"
+    allow="fullscreen"
+  ></iframe>
+  <div id="fallback" role="alert">
+    <div>
+      <p>Folio didn’t load in this page.</p>
+      <a id="open-direct" href="https://script.google.com/macros/s/AKfycbyEutwBZgSirRMmmoiwhX_uioFCWqm1crD9QMaGaI0dP1UuXLVr17grXzCo7DS58USIZA/exec">Open directly</a>
+    </div>
+  </div>
+  <div id="signin" role="status">
+    <span>Not loading?</span>
+    <a id="signin-go" href="#">Sign in to Google</a>
+    <button id="signin-x" aria-label="Hide">&times;</button>
+  </div>
+  <script>
+    (function () {
+      var frame = document.getElementById('folio');
+      var fallback = document.getElementById('fallback');
+      var loaded = false;
+      var failed = false;
+      function showFallback() {
+        if (failed) return;
+        failed = true;
+        fallback.classList.add('show');
+      }
+      frame.addEventListener('load', function () { loaded = true; });
+      frame.addEventListener('error', showFallback);
+      // Cross-origin X-Frame-Options / login redirects often never fire error.
+      // If the iframe never fires load after a short wait, offer the direct link.
+      setTimeout(function () {
+        if (!loaded) showFallback();
+      }, 8000);
+      // App view (Home Screen, standalone) has its own empty sign-in, so Google
+      // can't see the owner and returns 401 inside the frame. Offer a one-time
+      // top-level Google sign-in there. Never shown in normal Safari (web view).
+      var standalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (standalone) {
+        var bar = document.getElementById('signin');
+        var exec = frame.getAttribute('src');
+        document.getElementById('signin-go').href =
+          'https://accounts.google.com/ServiceLogin?continue=' + encodeURIComponent(exec);
+        var hidden = false;
+        try { hidden = localStorage.getItem('folio.signin.hidden') === '1'; } catch (e) {}
+        if (!hidden) bar.classList.add('show');
+        document.getElementById('signin-x').addEventListener('click', function () {
+          bar.classList.remove('show');
+          try { localStorage.setItem('folio.signin.hidden', '1'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+
       background: #000;
       overflow: hidden;
       color: #f5f5f7;
