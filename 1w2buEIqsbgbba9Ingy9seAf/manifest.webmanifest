@@ -1,0 +1,10 @@
+{
+  "name": "Folio",
+  "short_name": "Folio",
+  "start_url": "/folio-app/1w2buEIqsbgbba9Ingy9seAf/",
+  "scope": "/folio-app/1w2buEIqsbgbba9Ingy9seAf/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [{"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}]
+}
