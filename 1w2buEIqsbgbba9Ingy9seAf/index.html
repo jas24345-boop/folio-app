@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- speed-fix13: open the connections the app frame needs while the wrapper is still parsing (saves DNS+TLS on cellular). -->
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://n-fubmu2vixwlac4l555k4gizelbusl34kyyp5aha-0lu-script.googleusercontent.com">
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -96,11 +101,101 @@
     #signin.show { display: flex; }
     #signin a { color: #fff; background: #0a84ff; border-radius: 14px; padding: 6px 12px; text-decoration: none; font-weight: 600; }
     #signin button { background: none; border: 0; color: #9aa6b8; font-size: 18px; padding: 4px 8px; }
+    /* speed-fix13: grey outline of the app (Spending tab) shown at once, until the app has drawn real data. Same sizes and
+       colours as the app's own layout (measured from the live app), so nothing moves at the hand-off. No data, only shapes. */
+    #skel { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; transition: opacity .22s ease;
+      --sbg: #0b111c; --scard: #101a2b; --sbar: #1c2b44; --snav: #0c1626; --sline: rgba(147,164,189,0.18); --scb: transparent; background: var(--sbg); }
+    #skel.light { --sbg: #f4f7fb; --scard: #ffffff; --sbar: #e2e8f0; --snav: #f7f9fc; --sline: #d5deea; --scb: #d5deea; }
+    #skel.gone { opacity: 0; }
+    #skel.off { display: none; }
+    #skel i { display: block; background: var(--sbar); border-radius: 8px; }
+    #skel .pulse { animation: skp 1.6s ease-in-out infinite; }
+    @keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { #skel .pulse { animation: none; } }
+    /* phone / tablet (< 1024 px): mirrors main { max-width:720px; padding: 16px sides }, h1 at safe-top + 14 px */
+    #skel .ph { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; scrollbar-gutter: stable; } /* same gutter rule as the app's html below 1024 px */
+    #skel .col { position: relative; max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
+    #skel .h1 { width: 112px; height: 24px; margin: 2px 0 10px; border-radius: 7px; }
+    #skel .seg { height: 36px; border-radius: 12px; margin-bottom: 8px; }
+    #skel .pills { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+    #skel .pills i { flex: 0 1 64px; height: 36px; border-radius: 999px; }
+    #skel .date { width: 78px; height: 12px; margin: 0 0 8px 2px; border-radius: 6px; }
+    #skel .card { background: var(--scard); border: 1px solid var(--scb); border-radius: 16px; box-sizing: border-box; padding: 16px 13px; margin-bottom: 8px; }
+    #skel .c1 { height: 333px; } #skel .c2 { height: 196px; }
+    #skel .lbl { width: 44px; height: 12px; margin-bottom: 14px; }
+    #skel .tog { height: 36px; border-radius: 12px; margin-bottom: 18px; }
+    #skel .hero { width: 150px; height: 34px; margin-bottom: 26px; border-radius: 9px; }
+    #skel .bars { display: flex; align-items: flex-end; justify-content: space-around; height: 96px; margin-bottom: 26px; }
+    #skel .bars i { width: 44px; border-radius: 6px 6px 3px 3px; }
+    #skel .stack { height: 10px; border-radius: 5px; margin-bottom: 12px; }
+    #skel .leg { width: 70%; height: 12px; }
+    #skel .ttl { width: 104px; height: 14px; margin: 2px 0 18px 22px; }
+    #skel .row { display: flex; align-items: center; gap: 12px; margin: 0 22px 17px; }
+    #skel .row .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; }
+    #skel .row .tx { flex: 1; } #skel .row .tx i { height: 12px; width: 58%; margin-bottom: 7px; } #skel .row .tx i + i { width: 38%; height: 10px; margin: 0; }
+    #skel .row .am { flex: none; width: 62px; height: 13px; }
+    #skel .nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(50px + env(safe-area-inset-bottom, 0px)); background: var(--snav); border-top: 1px solid var(--sline); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 6px; box-sizing: border-box; }
+    #skel .nav b { display: flex; flex-direction: column; align-items: center; padding-top: 8px; height: 49px; box-sizing: border-box; }
+    #skel .nav b i:first-child { width: 22px; height: 20px; border-radius: 6px; margin-bottom: 6px; }
+    #skel .nav b i + i { width: 46px; height: 9px; border-radius: 5px; }
+    #skel .dk { display: none; }
+    /* desktop (>= 1024 px): sidebar 232 px + main padding 24/32 px, two card columns */
+    @media (min-width: 1024px) {
+      #skel .ph { display: none; }
+      #skel .dk { display: grid; grid-template-columns: 232px 1fr; position: absolute; inset: 0; }
+      #skel .side { border-right: 1px solid var(--sline); padding: 24px 12px; box-sizing: border-box; }
+      #skel.light .side { background: #f7f9fc; }
+      #skel .brand { width: 52px; height: 16px; margin: 2px 0 24px 8px; }
+      #skel .sb { height: 44px; border-radius: 12px; margin-bottom: 8px; display: flex; align-items: center; padding: 0 12px; background: transparent; }
+      #skel .sb.on { background: var(--sbar); }
+      #skel .sb i:first-child { width: 16px; height: 16px; border-radius: 5px; margin-right: 12px; }
+      #skel .sb i + i { width: 84px; height: 12px; }
+      #skel .sb.on i { background: var(--sline); }
+      #skel .main { padding: 24px 32px; box-sizing: border-box; min-width: 0; }
+      #skel .top { display: flex; justify-content: space-between; align-items: center; height: 36px; }
+      #skel .top .h1 { width: 88px; height: 18px; margin: 0; }
+      #skel .rng { display: flex; gap: 0; margin-right: 2px; } #skel .rng i { width: 51px; height: 26px; border-radius: 7px; margin: 0 3px; }
+      #skel .dhero { width: 210px; height: 40px; margin: 6px 0 14px; border-radius: 10px; }
+      #skel .ddate { width: 76px; height: 12px; margin-bottom: 26px; }
+      #skel .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+      #skel .dc { background: var(--scard); border-radius: 24px; padding: 20px; box-sizing: border-box; }
+      #skel .dc .lbl { width: 64px; height: 13px; margin-bottom: 20px; }
+      #skel .dc.a { height: 207px; } #skel .dc.b { height: 349px; } #skel .dc.w { height: 350px; grid-column: 1 / span 2; }
+      #skel .dc .blk { height: 120px; border-radius: 12px; }
+      #skel .dc .ln { height: 12px; margin-bottom: 22px; }
+    }
   </style>
   <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
   <div id="safeprobe" aria-hidden="true"></div>
+  <div id="skel" aria-hidden="true">
+    <div class="ph pulse"><div class="col">
+      <i class="h1"></i><i class="seg"></i>
+      <div class="pills"><i></i><i></i><i></i><i></i><i></i></div>
+      <i class="date"></i>
+      <div class="card c1"><i class="lbl"></i><i class="tog"></i><i class="hero"></i>
+        <div class="bars"><i style="height:78px"></i><i style="height:56px"></i><i style="height:12px"></i><i style="height:12px"></i></div>
+        <i class="stack"></i><i class="leg"></i></div>
+      <div class="card c2"><i class="ttl"></i>
+        <div class="row"><i class="ic"></i><div class="tx"><i></i><i></i></div><i class="am"></i></div>
+        <div class="row"><i class="ic"></i><div class="tx"><i></i><i></i></div><i class="am"></i></div>
+        <div class="row"><i class="ic"></i><div class="tx"><i></i><i></i></div><i class="am"></i></div></div>
+    </div>
+    <div class="nav"><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b></div></div>
+    <div class="dk pulse">
+      <div class="side"><i class="brand"></i>
+        <div class="sb on"><i></i><i></i></div><div class="sb"><i></i><i></i></div><div class="sb"><i></i><i></i></div><div class="sb"><i></i><i></i></div><div class="sb"><i></i><i></i></div></div>
+      <div class="main">
+        <div class="top"><i class="h1"></i><div class="rng"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <i class="dhero"></i><i class="ddate"></i>
+        <div class="grid">
+          <div class="dc a"><i class="lbl"></i><i class="blk"></i></div><div class="dc a"><i class="lbl"></i><i class="blk"></i></div>
+          <div class="dc b"><i class="lbl"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>
+          <div class="dc b"><i class="lbl"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>
+          <div class="dc w"><i class="lbl"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>
+        </div></div></div>
+  </div>
   <div id="framebox"><iframe
     id="folio"
     title="Folio"
@@ -134,11 +229,44 @@
         return true;
       }
       try { var saved = localStorage.getItem('folio.bg'); if (saved) paint(saved); } catch (e) {}
+      // speed-fix13 skeleton. Light or dark: the app follows the system unless a theme was picked in it, so use the theme the
+      // app last reported when the system scheme is still the same as then; otherwise the system scheme. Stores colours only.
+      var skel = document.getElementById('skel');
+      var sysDark = !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      var skin = sysDark ? 'dark' : 'light';
+      try { var ls = localStorage.getItem('folio.skin'), lsys = localStorage.getItem('folio.skinSys'); if ((ls === 'dark' || ls === 'light') && lsys === (sysDark ? 'dark' : 'light')) skin = ls; } catch (e) {}
+      if (skin === 'light') skel.classList.add('light');
+      var skelDone = false, appSeen = false, appReadyCapable = false;
+      function hideSkel(why) {
+        if (skelDone) return;
+        skelDone = true;
+        skel.setAttribute('data-why', why);
+        skel.classList.add('gone');
+        setTimeout(function () { skel.classList.add('off'); }, 260);
+      }
+      function lumDark(c) {
+        var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c), n;
+        if (m) n = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+        else { m = /(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c); if (!m) return null; n = [+m[1], +m[2], +m[3]]; }
+        return (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) < 128;
+      }
       window.addEventListener('message', function (ev) {
         if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(ev.origin)) return;
         var d = ev.data;
-        if (!d || d.folio !== 'chrome' || typeof d.bg !== 'string') return;
-        if (paint(d.bg)) { try { localStorage.setItem('folio.bg', d.bg); } catch (e) {} }
+        if (!d) return;
+        if (d.folio === 'ready') { hideSkel('ready'); return; } // the app has drawn real data
+        if (d.folio !== 'chrome' || typeof d.bg !== 'string') return;
+        appSeen = true;
+        if (d.rv) appReadyCapable = true;
+        if (paint(d.bg)) {
+          try {
+            localStorage.setItem('folio.bg', d.bg);
+            var dk = lumDark(d.bg);
+            if (dk !== null) { localStorage.setItem('folio.skin', dk ? 'dark' : 'light'); localStorage.setItem('folio.skinSys', sysDark ? 'dark' : 'light'); }
+          } catch (e) {}
+        }
+        // An app build without the ready signal: hand over as soon as it reports in (old behaviour, no long cover).
+        if (!appReadyCapable) hideSkel('old-app');
       });
       var standalone = window.navigator.standalone === true ||
         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
@@ -155,9 +283,16 @@
       function showFallback() {
         if (failed) return;
         failed = true;
+        hideSkel('fallback');
         fallback.classList.add('show');
       }
-      frame.addEventListener('load', function () { loaded = true; });
+      frame.addEventListener('load', function () {
+        loaded = true;
+        // Not the app (Google sign-in or an error page): it never reports in, so stop covering it.
+        setTimeout(function () { if (!appSeen) hideSkel('no-app'); }, 4000);
+      });
+      // Never cover the app longer than this, whatever happens.
+      setTimeout(function () { hideSkel('timeout'); }, 25000);
       frame.addEventListener('error', showFallback);
       // Cross-origin X-Frame-Options / login redirects often never fire error.
       // If the iframe never fires load after a short wait, offer the direct link.
